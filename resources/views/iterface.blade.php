@@ -19,7 +19,7 @@ $number=$_POST[isset('number')];
 </head>
 <body>
     <form action="" method="post" >
-        <?php  foreach $number as $n  ?>
+        <?php foreach $number as $n  ?>
 
 
     <input type="text"name="number">
