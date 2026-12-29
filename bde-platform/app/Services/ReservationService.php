@@ -18,7 +18,7 @@ class ReservationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $alreadyReserved = Reservation::where('user_id', $user->id)
+            $alreadyReserved = Reservation::where('etudiant_id', $user->id)
                 ->where('evenement_id', $lockedEvent->id)
                 ->exists();
 
@@ -41,19 +41,18 @@ class ReservationService
             }
 
             $reservation = Reservation::create([
-                'user_id' => $user->id,
+                'etudiant_id' => $user->id,
                 'evenement_id' => $lockedEvent->id,
-                'statut' => 'confirmee',
+                'date_reservation' => now(),
             ]);
 
-          
             do {
                 $code = 'BDE-' . strtoupper(Str::random(10));
-            } while (Ticket::where('code_unique', $code)->exists());
+            } while (Ticket::where('code', $code)->exists());
 
             $ticket = Ticket::create([
                 'reservation_id' => $reservation->id,
-                'code_unique' => $code,
+                'code' => $code,
             ]);
 
             return [
@@ -66,7 +65,7 @@ class ReservationService
 
     public function annuler(User $user, Reservation $reservation): array
     {
-        if ($reservation->user_id !== $user->id && $user->role !== 'admin') {
+        if ($reservation->etudiant_id !== $user->id && $user->role !== 'admin') {
             return [
                 'error' => true,
                 'status' => 403,
@@ -74,19 +73,11 @@ class ReservationService
             ];
         }
 
-        if ($reservation->statut === 'annulee') {
-            return [
-                'error' => true,
-                'status' => 422,
-                'message' => 'Cette réservation est déjà annulée.',
-            ];
-        }
-
-        $reservation->update(['statut' => 'annulee']);
+        $reservation->delete();
 
         return [
             'error' => false,
-            'reservation' => $reservation->fresh()->load(['evenement', 'ticket']),
+            'reservation' => null,
         ];
     }
 }
