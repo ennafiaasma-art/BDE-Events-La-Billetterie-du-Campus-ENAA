@@ -59,6 +59,13 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Déconnexion réussie.',
         ]);
+        
+    }
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json([
+            'user' => $request->user(),
+        ]);
     }
     
 }
