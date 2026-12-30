@@ -1,48 +1,24 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Login from "./pages/Login";
-import Events from "./pages/Events";
-import StudentDashboard from "./pages/StudentDashboard";
-import MyReservations from "./pages/MyReservations";
-import MyTickets from "./pages/MyTicket";
-// Admin
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import CreerEvenement from "./pages/admin/CreerEvenement";
-import ModifierEvenement from "./pages/admin/ModifierEvenement";
-import SupprimerEvenement from "./pages/admin/SupprimerEvenement";
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import LoginPage from './pages/LoginPage';
 
-
-function App() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Navigate to="/login" />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/dashboard" element={<StudentDashboard />} />
-                 <Route path="/reservations" element={<MyReservations />} />
-                <Route path="/evenements" element={<Events />} />
-                  <Route path="/tickets" element={<MyTickets />}/>
-
-            {  /*admin*/ }
-            <Route path="/admin/dashboard"element={<AdminDashboard/>}  />
-
-                <Route
-                    path="/admin/evenements/create"
-                    element={<CreerEvenement />}
-                />
-                <Route
-                    path="/admin/evenements/modifier/:id"
-                    element={<ModifierEvenement />}
-                />
-                <Route
-                    path="/admin/evenements/supprimer/:id"
-                    element={<SupprimerEvenement />}
-                />
-
-
-
-            </Routes>
-        </BrowserRouter>
-    );
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-slate-50">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/evenements"
+              element={<div className="p-6">Page Événements (à venir)</div>}
+            />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  );
 }
-
-export default App;

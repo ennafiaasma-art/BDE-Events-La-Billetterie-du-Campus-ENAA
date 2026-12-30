@@ -1,8 +1,11 @@
 <?php
+
 use App\Http\Middleware\EnsureRole;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,10 +15,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-      $middleware->alias([
+        $middleware->alias([
             'role' => EnsureRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (QueryException | PDOException $e, Request $request) {
+            report($e);
+
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Service temporairement indisponible. Veuillez réessayer plus tard.',
+                ], 503);
+            }
+
+            return response()->view('errors.503', [], 503);
+        });
     })->create();
